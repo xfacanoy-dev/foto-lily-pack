@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Floating Video Random</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+        
+        .container {
+            text-align: center;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            max-width: 90%;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        p {
+            margin-bottom: 30px;
+            font-size: 1.2rem;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        #startBtn {
+            background: linear-gradient(to right, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        
+        #stopBtn {
+            background: linear-gradient(to right, #ff758c 0%, #ff7eb3 100%);
+            color: white;
+        }
+        
+        button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .video-container {
+            position: absolute;
+            width: 560px;
+            height: 315px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            display: none;
+            z-index: 5;
+            transition: transform 0.5s ease;
+        }
+        
+        .video-container:hover {
+            transform: scale(1.05);
+            z-index: 15;
+        }
+        
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+        }
+        
+        .credit {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        /* Responsiveness */
+        @media (max-width: 768px) {
+            .video-container {
+                width: 90vw;
+                height: calc(90vw * 9 / 16);
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            button {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            p {
+                font-size: 1rem;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>FLOATING VIDEO PLAYER</h1>
+        <p>Klik START untuk memutar video acak yang bergerak di layar</p>
+        <div class="buttons">
+            <button id="startBtn">START</button>
+            <button id="stopBtn">STOP</button>
+        </div>
+    </div>
+    
+    <div class="video-container" id="videoContainer">
+        <iframe id="videoPlayer" src="about:blank" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+    </div>
+    
+    <div class="credit">
+        © 2023 Floating Video Player | Dibuat dengan ❤️
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const startBtn = document.getElementById('startBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const videoContainer = document.getElementById('videoContainer');
+            const videoPlayer = document.getElementById('videoPlayer');
+            
+            let animationId;
+            let isMoving = false;
+            
+            // Daftar video tanpa iklan (ganti dengan video pilihan Anda)
+            const videoList = [
+                "https://files.catbox.moe/n8pnzh.mp4?autoplay=1",
+            ];
+            
+            // Fungsi untuk mendapatkan video acak
+            function getRandomVideo() {
+                const randomIndex = Math.floor(Math.random() * videoList.length);
+                return videoList[randomIndex];
+            }
+            
+            // Fungsi untuk menghasilkan posisi acak
+            function getRandomPosition() {
+                const x = Math.random() * (window.innerWidth - videoContainer.offsetWidth);
+                const y = Math.random() * (window.innerHeight - videoContainer.offsetHeight);
+                return { x, y };
+            }
+            
+            // Fungsi untuk menggerakkan video secara acak
+            function moveVideo() {
+                if (!isMoving) return;
+                
+                const newPosition = getRandomPosition();
+                videoContainer.style.left = `${newPosition.x}px`;
+                videoContainer.style.top = `${newPosition.y}px`;
+                
+                // Atur kecepatan perpindahan (dalam milidetik)
+                const speed = Math.random() * 2000 + 1000; // Antara 1-3 detik
+                
+                setTimeout(() => {
+                    animationId = requestAnimationFrame(moveVideo);
+                }, speed);
+            }
+            
+            // Event listener untuk tombol Start
+            startBtn.addEventListener('click', function() {
+                // Set video source
+                videoPlayer.src = getRandomVideo();
+                videoContainer.style.display = 'block';
+                isMoving = true;
+                
+                // Mulai pergerakan
+                const initialPosition = getRandomPosition();
+                videoContainer.style.left = `${initialPosition.x}px`;
+                videoContainer.style.top = `${initialPosition.y}px`;
+                
+                moveVideo();
+                
+                // Ubah tampilan tombol
+                startBtn.disabled = true;
+                startBtn.style.opacity = "0.7";
+                stopBtn.style.opacity = "1";
+            });
+            
+            // Event listener untuk tombol Stop
+            stopBtn.addEventListener('click', function() {
+                isMoving = false;
+                videoContainer.style.display = 'none';
+                videoPlayer.src = "";
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                
+                // Ubah tampilan tombol
+                startBtn.disabled = false;
+                startBtn.style.opacity = "1";
+                stopBtn.style.opacity = "0.7";
+            });
+            
+            // Event listener untuk mengklik video
+            videoContainer.addEventListener('click', function() {
+                if (isMoving) {
+                    const newPosition = getRandomPosition();
+                    videoContainer.style.left = `${newPosition.x}px`;
+                    videoContainer.style.top = `${newPosition.y}px`;
+                }
+            });
+            
+            // Inisialisasi tampilan tombol
+            stopBtn.style.opacity = "0.7";
+        });
+    </script>
+</body>
+  </html>
